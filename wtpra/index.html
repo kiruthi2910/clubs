@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="employeeApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Management System</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, button { margin: 5px; padding: 8px; }
+    ul { list-style: none; padding: 0; }
+    li { margin: 5px 0; background: #f2f2f2; padding: 10px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+
+  <div ng-controller="EmployeeController">
+    <h2>Employee Management</h2>
+
+    <div>
+      <input ng-model="newEmployee.name" placeholder="Name" />
+      <input ng-model="newEmployee.role" placeholder="Role" />
+      <input ng-model="newEmployee.department" placeholder="Department" />
+      <input ng-model="newEmployee.salary" placeholder="Salary" />
+      <button ng-click="addEmployee()">Add Employee</button>
+    </div>
+
+    <ul>
+      <li ng-repeat="employee in employees">
+        {{employee.name}} - {{employee.role}} - {{employee.department}} - ${{employee.salary}}
+        <button ng-click="editEmployee(employee)">Edit</button>
+        <button ng-click="deleteEmployee(employee._id)">Delete</button>
+      </li>
+    </ul>
+  </div>
+
+  <script>
+    angular.module('employeeApp', [])
+      .controller('EmployeeController', function($scope, $http) {
+        $scope.employees = [];
+        $scope.newEmployee = {};
+
+        const api = 'http://localhost:3000/api/employees';
+
+        $http.get(api).then(res => $scope.employees = res.data);
+
+        $scope.addEmployee = function() {
+          if ($scope.newEmployee._id) {
+            $http.put(api + '/' + $scope.newEmployee._id, $scope.newEmployee).then(res => {
+              const index = $scope.employees.findIndex(e => e._id === res.data._id);
+              $scope.employees[index] = res.data;
+              $scope.newEmployee = {};
+            });
+          } else {
+            $http.post(api, $scope.newEmployee).then(res => {
+              $scope.employees.push(res.data);
+              $scope.newEmployee = {};
+            });
+          }
+        };
+
+        $scope.editEmployee = function(employee) {
+          $scope.newEmployee = angular.copy(employee);
+        };
+
+        $scope.deleteEmployee = function(id) {
+          $http.delete(api + '/' + id).then(() => {
+            $scope.employees = $scope.employees.filter(e => e._id !== id);
+          });
+        };
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,934 @@
+//npm install
+//npm install express mongoose cors
+//mongodb+srv://muthukumari:muthukumari@cluster0.uro5dab.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+//weather app api : 8f053617a5dfd191d506e97195ecfb6a
+
+1)Weather API
+
+Server.js
+
+const express = require('express');
+const app = express();
+const path = require('path');
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.listen(3001, () => console.log('Server running on port 3001'));
+
+Index.html
+
+<!DOCTYPE html>
+<html lang="en" ng-app="weatherApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather Information App</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #7ec8e3, #c0e0f5);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background-color: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: center;
+    }
+    h1 {
+      color: #0077b6;
+      font-size: 22px;
+    }
+    input {
+      padding: 10px;
+      width: 80%;
+      border: 1px solid #0077b6;
+      border-radius: 5px;
+      outline: none;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      background-color: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #023e8a;
+    }
+    .weather-box {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #caf0f8;
+      border-radius: 10px;
+    }
+    .temp {
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .desc {
+      text-transform: capitalize;
+      color: #023e8a;
+    }
+  </style>
+</head>
+<body ng-controller="weatherCtrl">
+  <div class="container">
+    <h1>🌤 Weather Information</h1>
+    <input type="text" ng-model="city" placeholder="Enter city name">
+    <br>
+    <button ng-click="getWeather()">Get Weather</button>
+
+    <div class="weather-box" ng-if="weather">
+      <h2>{{ weather.name }}</h2>
+      <p class="temp">{{ weather.main.temp - 273.15 | number:1 }} °C</p>
+      <p class="desc">{{ weather.weather[0].description }}</p>
+      <p>Humidity: {{ weather.main.humidity }}%</p>
+      <p>Wind Speed: {{ weather.wind.speed }} m/s</p>
+    </div>
+  </div>
+
+  <script>
+    var app = angular.module('weatherApp', []);
+    app.controller('weatherCtrl', function($scope, $http) {
+      $scope.getWeather = function() {
+        if (!$scope.city) return;
+        var apiKey = "8f053617a5dfd191d506e97195ecfb6a"; // Replace with your OpenWeatherMap API key
+        var url = "https://api.openweathermap.org/data/2.5/weather?q=" + $scope.city + "&appid=" + apiKey;
+        $http.get(url).then(function(response) {
+          $scope.weather = response.data;
+        }, function(error) {
+          alert("City not found!");
+        });
+      };
+    });
+  </script>
+</body>
+</html>
+
+2) EMPLOYEE MANAGEMENT SYSTEM 
+
+Server.js
+
+const express = require('express')
+const mongoose = require('mongoose')
+const cors = require('cors')
+
+const app = express()
+app.use(cors())
+app.use(express.json())
+app.use(express.static('public'))
+
+mongoose.connect('mongodb+srv://muthukumari:muthukumari@cluster0.uro5dab.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0', {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+})
+.then(() => console.log('MongoDB connected'))
+.catch(err => console.log(err))
+
+const employeeSchema = new mongoose.Schema({
+  name: String,
+  email: String,
+  position: String,
+  salary: Number
+})
+
+const Employee = mongoose.model('Employee', employeeSchema)
+
+app.get('/api/employees', async (req, res) => {
+  const data = await Employee.find()
+  res.json(data)
+})
+
+app.post('/api/employees', async (req, res) => {
+  const emp = new Employee(req.body)
+  await emp.save()
+  res.json(emp)
+})
+
+app.put('/api/employees/:id', async (req, res) => {
+  const updated = await Employee.findByIdAndUpdate(req.params.id, req.body, { new: true })
+  res.json(updated)
+})
+
+app.delete('/api/employees/:id', async (req, res) => {
+  await Employee.findByIdAndDelete(req.params.id)
+  res.json({ message: 'Deleted' })
+})
+
+app.listen(3001, () => console.log('Server running on port 3001'))
+
+index.html
+
+<!DOCTYPE html>
+<html lang="en" ng-app="empApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Management System</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #e3f2fd, #e1bee7);
+      color: #333;
+    }
+
+    header {
+      background: #3f51b5;
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+      font-size: 1.8em;
+      letter-spacing: 1px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1 1 180px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: #3f51b5;
+      outline: none;
+      box-shadow: 0 0 5px rgba(63,81,181,0.4);
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+
+    button[type="submit"] {
+      background: #3f51b5;
+      color: white;
+    }
+
+    button[type="button"] {
+      background: #e91e63;
+      color: white;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #3f51b5;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f1f1f1;
+      transition: 0.2s;
+    }
+
+    .actions button {
+      margin-right: 6px;
+      border-radius: 4px;
+    }
+
+    .edit-btn {
+      background: #4caf50;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #f44336;
+      color: white;
+    }
+
+    @media (max-width: 700px) {
+      form {
+        flex-direction: column;
+      }
+      input {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body ng-controller="EmpCtrl">
+  <header>Employee Management System</header>
+  <main>
+    <form ng-submit="save()">
+      <input type="text" ng-model="form.name" placeholder="Name" required>
+      <input type="email" ng-model="form.email" placeholder="Email" required>
+      <input type="text" ng-model="form.position" placeholder="Position" required>
+      <input type="number" ng-model="form.salary" placeholder="Salary" required>
+      <button type="submit">{{editId ? 'Update Employee' : 'Add Employee'}}</button>
+      <button type="button" ng-click="reset()">Reset</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Position</th>
+          <th>Salary</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="e in employees">
+          <td>{{e.name}}</td>
+          <td>{{e.email}}</td>
+          <td>{{e.position}}</td>
+          <td>{{e.salary}}</td>
+          <td class="actions">
+            <button class="edit-btn" ng-click="edit(e)">Edit</button>
+            <button class="delete-btn" ng-click="del(e._id)">Delete</button>
+          </td>
+        </tr>
+        <tr ng-if="employees.length === 0">
+          <td colspan="5" style="text-align:center;">No Employees Found</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <script>
+    var app = angular.module('empApp', [])
+    app.controller('EmpCtrl', function($scope, $http){
+      const API = '/api/employees'
+      $scope.employees = []
+      $scope.form = {}
+      $scope.editId = null
+
+      function load(){
+        $http.get(API).then(res => $scope.employees = res.data)
+      }
+
+      $scope.save = function(){
+        if($scope.editId){
+          $http.put(API + '/' + $scope.editId, $scope.form).then(()=>{
+            $scope.reset()
+            load()
+          })
+        } else {
+          $http.post(API, $scope.form).then(()=>{
+            $scope.reset()
+            load()
+          })
+        }
+      }
+
+      $scope.edit = function(e){
+        $scope.editId = e._id
+        $scope.form = angular.copy(e)
+        window.scrollTo(0,0)
+      }
+
+      $scope.del = function(id){
+        if(confirm('Are you sure you want to delete this employee?')){
+          $http.delete(API + '/' + id).then(load)
+        }
+      }
+
+      $scope.reset = function(){
+        $scope.form = {}
+        $scope.editId = null
+      }
+
+      load()
+    })
+  </script>
+</body>
+</html>
+
+3)Ticket booking
+
+Server.js
+
+const express = require('express');
+const mongoose = require('mongoose');
+const bodyParser = require('body-parser');
+const path = require('path');
+
+const app = express();
+app.use(bodyParser.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// 🔗 Connect to MongoDB Atlas
+mongoose.connect('mongodb+srv://muthukumari:muthukumari@cluster0.uro5dab.mongodb.net/employees?retryWrites=true&w=majority&appName=Cluster0')
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.error(err));
+
+// 🎟️ Schema
+const SeatSchema = new mongoose.Schema({
+  number: Number
+});
+const Seat = mongoose.model('Seat', SeatSchema);
+
+// 🧾 Routes
+app.get('/booked', async (req, res) => {
+  const booked = await Seat.find();
+  res.json(booked);
+});
+
+app.post('/book', async (req, res) => {
+  const seats = req.body.seats;
+  await Seat.insertMany(seats.map(s => ({ number: s.number })));
+  res.json({ message: 'Seats booked' });
+});
+
+// 🚀 Start Server
+app.listen(3001, () => console.log('Server running on port 3001'));
+
+const express = require('express');
+const mongoose = require('mongoose');
+const bodyParser = require('body-parser');
+const path = require('path');
+
+const app = express();
+app.use(bodyParser.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// 🔗 Connect to MongoDB Atlas
+mongoose.connect('mongodb+srv://muthukumari:muthukumari@cluster0.uro5dab.mongodb.net/employees?retryWrites=true&w=majority&appName=Cluster0')
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.error(err));
+
+// 🎟️ Schema
+const SeatSchema = new mongoose.Schema({
+  number: Number
+});
+const Seat = mongoose.model('Seat', SeatSchema);
+
+// 🧾 Routes
+app.get('/booked', async (req, res) => {
+  const booked = await Seat.find();
+  res.json(booked);
+});
+
+app.post('/book', async (req, res) => {
+  const seats = req.body.seats;
+  await Seat.insertMany(seats.map(s => ({ number: s.number })));
+  res.json({ message: 'Seats booked' });
+});
+
+// 🚀 Start Server
+app.listen(3001, () => console.log('Server running on port 3001'));
+
+Index.html
+
+<!DOCTYPE html>
+<html lang="en" ng-app="movieApp">
+<head>
+  <meta charset="UTF-8">
+  <title>🎟️ Online Movie Ticket Booking</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #141e30, #243b55);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: rgba(255,255,255,0.1);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      text-align: center;
+      width: 450px;
+    }
+    h1 {
+      color: #00b4d8;
+    }
+    .seats {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+      justify-items: center;
+    }
+    .seat {
+      width: 30px;
+      height: 30px;
+      background-color: #48cae4;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .seat:hover {
+      transform: scale(1.1);
+    }
+    .seat.selected {
+      background-color: #ffb703;
+    }
+    .seat.booked {
+      background-color: #6c757d;
+      cursor: not-allowed;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #00b4d8;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0077b6;
+    }
+    .info {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body ng-controller="movieCtrl">
+  <div class="container">
+    <h1>🎬 Movie Seat Booking</h1>
+    <p>Select your seats below:</p>
+
+    <div class="seats">
+      <div ng-repeat="seat in seats"
+           class="seat"
+           ng-class="{'selected': seat.selected, 'booked': seat.booked}"
+           ng-click="toggleSeat(seat)">
+      </div>
+    </div>
+
+    <button ng-click="bookSeats()">Book Selected Seats</button>
+
+    <div class="info" ng-if="message">{{ message }}</div>
+  </div>
+
+  <script>
+    var app = angular.module('movieApp', []);
+    app.controller('movieCtrl', function($scope, $http) {
+      $scope.seats = [];
+
+      for (let i = 1; i <= 40; i++) {
+        $scope.seats.push({ number: i, selected: false, booked: false });
+      }
+
+      $http.get('/booked').then(function(response) {
+        let bookedSeats = response.data.map(s => s.number);
+        $scope.seats.forEach(seat => {
+          if (bookedSeats.includes(seat.number)) seat.booked = true;
+        });
+      });
+
+      $scope.toggleSeat = function(seat) {
+        if (!seat.booked) seat.selected = !seat.selected;
+      };
+
+      $scope.bookSeats = function() {
+        let selected = $scope.seats.filter(s => s.selected && !s.booked);
+        if (selected.length === 0) {
+          $scope.message = "Please select at least one seat.";
+          return;
+        }
+        $http.post('/book', { seats: selected }).then(function() {
+          selected.forEach(s => { s.booked = true; s.selected = false; });
+          $scope.message = "Seats booked successfully!";
+        });
+      };
+    });
+  </script>
+</body>
+</html>
+
+4)Student Dashboard
+
+Server.js
+
+const express = require('express');
+const path = require('path');
+const app = express();
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.listen(3001, () => console.log('Server running on port 3001'));
+
+index.html
+
+<!DOCTYPE html>
+<html lang="en" ng-app="marksApp">
+<head>
+  <meta charset="UTF-8">
+  <title>🎓 Student Marks Dashboard</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #a8edea, #fed6e3);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      width: 550px;
+      text-align: center;
+    }
+    h1 {
+      color: #0077b6;
+      margin-bottom: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ccc;
+      text-align: center;
+    }
+    th {
+      background: #90e0ef;
+    }
+    .grade {
+      font-weight: bold;
+      color: #0077b6;
+    }
+    .pass {
+      color: green;
+    }
+    .fail {
+      color: red;
+    }
+    .distinction {
+      color: purple;
+    }
+    form {
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input {
+      padding: 8px;
+      border: 1px solid #0077b6;
+      border-radius: 5px;
+      width: 30%;
+    }
+    button {
+      padding: 8px 15px;
+      background: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #023e8a;
+    }
+    .msg {
+      color: #0096c7;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body ng-controller="marksCtrl">
+  <div class="container">
+    <h1>📊 Student Marks Dashboard</h1>
+
+    <form ng-submit="addStudent()">
+      <input type="text" ng-model="newStudent.name" placeholder="Name" required>
+      <input type="text" ng-model="newStudent.subject" placeholder="Subject" required>
+      <input type="number" ng-model="newStudent.marks" placeholder="Marks" min="0" max="100" required>
+      <button type="submit">Add</button>
+    </form>
+
+    <div class="msg" ng-if="message">{{ message }}</div>
+
+   <table>
+  <tr>
+    <th>Name</th>
+    <th>Subject</th>
+    <th>Marks</th>
+    <th>Grade</th>
+  </tr>
+  <tr student-row ng-repeat="student in students" data="student"></tr>
+</table>
+  </div>
+
+  <script>
+    var app = angular.module('marksApp', []);
+
+    // 🎓 Service for Data
+    app.service('studentService', function() {
+      var students = [
+        { name: 'Arun', subject: 'Math', marks: 95 },
+        { name: 'Priya', subject: 'Science', marks: 72 },
+        { name: 'Vijay', subject: 'English', marks: 55 },
+        { name: 'Kavi', subject: 'History', marks: 40 },
+        { name: 'Sara', subject: 'Computer', marks: 85 }
+      ];
+      this.getStudents = function() { return students; };
+      this.addStudent = function(student) { students.push(student); };
+    });
+
+    // 🏅 Filter for Grades
+    app.filter('gradeFilter', function() {
+      return function(marks) {
+        if (marks >= 85) return 'Distinction';
+        else if (marks >= 50) return 'Pass';
+        else return 'Fail';
+      };
+    });
+
+    // 🧩 Directive for Table Rows
+    app.directive('studentRow', function() {
+  return {
+    restrict: 'A', // Use as attribute
+    scope: { data: '=' },
+    template:
+      '<td>{{ data.name }}</td>' +
+      '<td>{{ data.subject }}</td>' +
+      '<td>{{ data.marks }}</td>' +
+      '<td class="grade" ng-class="{pass: data.marks>=50 && data.marks<85, fail: data.marks<50, distinction: data.marks>=85}">' +
+        '{{ data.marks | gradeFilter }}' +
+      '</td>'
+  };
+});
+
+    // 🎯 Controller
+    app.controller('marksCtrl', function($scope, studentService, $timeout) {
+      $scope.students = studentService.getStudents();
+      $scope.newStudent = {};
+      $scope.message = "";
+
+      $scope.addStudent = function() {
+        if ($scope.newStudent.name && $scope.newStudent.subject && $scope.newStudent.marks >= 0) {
+          studentService.addStudent(angular.copy($scope.newStudent));
+          $scope.newStudent = {};
+          $scope.message = "✅ Student added successfully!";
+          // automatically hide message after 2s using Angular digest
+          $timeout(function() {
+            $scope.message = "";
+          }, 2000);
+        }
+      };
+    });
+  </script>
+</body>
+</html>
+
+
+5) Chat application
+
+Server.js
+
+const express = require('express')
+const mongoose = require('mongoose')
+const cors = require('cors')
+const path = require('path')
+
+const app = express()
+app.use(cors())
+app.use(express.json())
+app.use(express.static('public'))
+
+mongoose.connect('mongodb+srv://muthukumari:muthukumari@cluster0.uro5dab.mongodb.net/employees?retryWrites=true&w=majority&appName=Cluster0', {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+})
+.then(() => console.log('MongoDB connected'))
+.catch(err => console.log(err))
+
+const chatSchema = new mongoose.Schema({
+  user: String,
+  message: String,
+  time: { type: Date, default: Date.now }
+})
+
+const Chat = mongoose.model('Chat', chatSchema)
+
+app.get('/api/messages', async (req, res) => {
+  const msgs = await Chat.find().sort({ time: 1 })
+  res.json(msgs)
+})
+
+app.post('/api/messages', async (req, res) => {
+  const msg = new Chat(req.body)
+  await msg.save()
+  res.json(msg)
+})
+
+app.listen(3000, () => console.log('Chat server running on port 3000'))
+
+
+index.html
+
+<!DOCTYPE html>
+<html lang="en" ng-app="chatApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Chat App</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      font-family:'Segoe UI',sans-serif;
+      margin:0;padding:0;
+      background:linear-gradient(to right,#e3f2fd,#fce4ec);
+      display:flex;flex-direction:column;align-items:center;
+      height:100vh;
+    }
+    header{
+      background:#3f51b5;color:#fff;width:100%;
+      text-align:center;padding:15px 0;font-size:1.6em;
+    }
+    main{
+      flex:1;width:100%;max-width:600px;
+      background:#fff;margin-top:20px;padding:20px;
+      border-radius:10px;box-shadow:0 0 10px rgba(0,0,0,0.1);
+      display:flex;flex-direction:column;
+    }
+    .chat-box{
+      flex:1;overflow-y:auto;border:1px solid #ddd;
+      padding:10px;border-radius:8px;margin-bottom:10px;
+      background:#fafafa;
+    }
+    .msg{
+      padding:8px 12px;margin:6px 0;border-radius:6px;
+      max-width:80%;word-wrap:break-word;
+    }
+    .me{background:#c5cae9;align-self:flex-end;}
+    .other{background:#ffe0b2;align-self:flex-start;}
+    form{
+      display:flex;gap:10px;
+    }
+    input{
+      flex:1;padding:10px;border:1px solid #ccc;border-radius:6px;
+    }
+    button{
+      padding:10px 20px;border:none;border-radius:6px;
+      background:#3f51b5;color:white;cursor:pointer;
+      transition:0.3s;
+    }
+    button:hover{opacity:0.85}
+  </style>
+</head>
+<body ng-controller="ChatCtrl">
+  <header>Chat Application</header>
+  <main>
+    <div class="chat-box">
+      <div ng-repeat="m in messages" class="msg" ng-class="{'me':m.user==username,'other':m.user!=username}">
+        <strong>{{m.user}}:</strong> {{m.message}}
+        <div style="font-size:0.8em;color:#666">{{m.time | date:'shortTime'}}</div>
+      </div>
+    </div>
+
+    <form ng-submit="send()">
+      <input type="text" ng-model="form.message" placeholder="Type a message..." required>
+      <button type="submit">Send</button>
+    </form>
+  </main>
+
+  <script>
+    var app = angular.module('chatApp', [])
+    app.controller('ChatCtrl', function($scope, $http, $interval){
+      const API = '/api/messages'
+      $scope.messages = []
+      $scope.form = {}
+      $scope.username = prompt('Enter your name') || 'Guest'
+
+      function load(){
+        $http.get(API).then(res => $scope.messages = res.data)
+      }
+
+      $scope.send = function(){
+        if(!$scope.form.message) return
+        const msg = { user: $scope.username, message: $scope.form.message }
+        $http.post(API, msg).then(()=>{
+          $scope.form.message = ''
+          load()
+        })
+      }
+
+      // Auto-refresh every 2 seconds
+      $interval(load, 2000)
+      load()
+    })
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+

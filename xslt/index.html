@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="empApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Management System</title>
+
+  <!-- CSS3 Styling -->
+  <style>
+    body { font-family: Arial; background: #f7f7f7; padding: 20px; }
+    h1 { text-align: center; color: #333; }
+    input, button { margin: 5px; padding: 8px; }
+    .emp-card { 
+      background: white; padding: 10px; margin: 10px 0; 
+      border-radius: 5px; box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+  </style>
+
+  <!-- Load AngularJS -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body>
+
+  <h1>Employee Management System</h1>
+
+  <!-- Controller binding -->
+  <div ng-controller="EmpController">
+
+    <h3>Add Employee</h3>
+    <input type="text" ng-model="newEmp.name" placeholder="Name">
+    <input type="number" ng-model="newEmp.salary" placeholder="Salary">
+    <button ng-click="addEmployee()">Add</button>
+
+    <h3>Employee List</h3>
+    <input type="text" ng-model="searchText" placeholder="Filter by name">
+
+    <!-- Apply filter -->
+    <div ng-repeat="emp in employees | filter:searchText | orderBy:'name'">
+      <emp-card data="emp"></emp-card> <!-- Custom Directive -->
+    </div>
+
+  </div>
+
+  <script>
+  // Define Angular module
+  var app = angular.module("empApp", []);
+
+  // Service: shared data or logic
+  app.service("EmpService", function() {
+    var employees = [
+      {name: "John", salary: 30000},
+      {name: "Alice", salary: 40000}
+    ];
+
+    this.getEmployees = function() {
+      return employees;
+    };
+
+    this.addEmployee = function(emp) {
+      employees.push(emp);
+    };
+  });
+
+  // Factory: similar to service but returns manually
+  app.factory("BonusFactory", function() {
+    var bonus = 1000;
+    return {
+      getBonus: function() { return bonus; }
+    };
+  });
+
+  // Controller with Dependency Injection
+  app.controller("EmpController", function($scope, EmpService, BonusFactory) {
+    // Data binding
+    $scope.employees = EmpService.getEmployees();
+
+    $scope.addEmployee = function() {
+      var emp = {
+        name: $scope.newEmp.name,
+        salary: $scope.newEmp.salary + BonusFactory.getBonus()
+      };
+      EmpService.addEmployee(emp);
+      $scope.newEmp = {}; // clear inputs
+    };
+  });
+
+  // Custom Directive
+  app.directive("empCard", function() {
+    return {
+      restrict: "E", // Element directive
+      scope: { data: "=" }, // Isolated scope
+      template: `
+        <div class="emp-card">
+          <strong>{{data.name}}</strong> - Salary: {{data.salary | currency:"₹"}}
+        </div>
+      `
+    };
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="movieApp">
+<head>
+  <meta charset="UTF-8">
+  <title>🎟️ Online Movie Ticket Booking</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #141e30, #243b55);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: rgba(255,255,255,0.1);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      text-align: center;
+      width: 450px;
+    }
+    h1 {
+      color: #00b4d8;
+    }
+    .seats {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+      justify-items: center;
+    }
+    .seat {
+      width: 30px;
+      height: 30px;
+      background-color: #48cae4;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .seat:hover {
+      transform: scale(1.1);
+    }
+    .seat.selected {
+      background-color: #ffb703;
+    }
+    .seat.booked {
+      background-color: #6c757d;
+      cursor: not-allowed;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #00b4d8;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0077b6;
+    }
+    .info {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body ng-controller="movieCtrl">
+  <div class="container">
+    <h1>🎬 Movie Seat Booking</h1>
+    <p>Select your seats below:</p>
+
+    <div class="seats">
+      <div ng-repeat="seat in seats"
+           class="seat"
+           ng-class="{'selected': seat.selected, 'booked': seat.booked}"
+           ng-click="toggleSeat(seat)">
+      </div>
+    </div>
+
+    <button ng-click="bookSeats()">Book Selected Seats</button>
+
+    <div class="info" ng-if="message">{{ message }}</div>
+  </div>
+
+  <script>
+    var app = angular.module('movieApp', []);
+    app.controller('movieCtrl', function($scope, $http) {
+      $scope.seats = [];
+
+      for (let i = 1; i <= 40; i++) {
+        $scope.seats.push({ number: i, selected: false, booked: false });
+      }
+
+      $http.get('/booked').then(function(response) {
+        let bookedSeats = response.data.map(s => s.number);
+        $scope.seats.forEach(seat => {
+          if (bookedSeats.includes(seat.number)) seat.booked = true;
+        });
+      });
+
+      $scope.toggleSeat = function(seat) {
+        if (!seat.booked) seat.selected = !seat.selected;
+      };
+
+      $scope.bookSeats = function() {
+        let selected = $scope.seats.filter(s => s.selected && !s.booked);
+        if (selected.length === 0) {
+          $scope.message = "Please select at least one seat.";
+          return;
+        }
+        $http.post('/book', { seats: selected }).then(function() {
+          selected.forEach(s => { s.booked = true; s.selected = false; });
+          $scope.message = "Seats booked successfully!";
+        });
+      };
+    });
+  </script>
+</body>
+</html>

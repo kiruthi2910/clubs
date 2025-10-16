@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="weatherApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather Information App</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #7ec8e3, #c0e0f5);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background-color: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: center;
+    }
+    h1 {
+      color: #0077b6;
+      font-size: 22px;
+    }
+    input {
+      padding: 10px;
+      width: 80%;
+      border: 1px solid #0077b6;
+      border-radius: 5px;
+      outline: none;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      background-color: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #023e8a;
+    }
+    .weather-box {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #caf0f8;
+      border-radius: 10px;
+    }
+    .temp {
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .desc {
+      text-transform: capitalize;
+      color: #023e8a;
+    }
+  </style>
+</head>
+<body ng-controller="weatherCtrl">
+  <div class="container">
+    <h1>🌤 Weather Information</h1>
+    <input type="text" ng-model="city" placeholder="Enter city name">
+    <br>
+    <button ng-click="getWeather()">Get Weather</button>
+
+    <div class="weather-box" ng-if="weather">
+      <h2>{{ weather.name }}</h2>
+      <p class="temp">{{ weather.main.temp - 273.15 | number:1 }} °C</p>
+      <p class="desc">{{ weather.weather[0].description }}</p>
+      <p>Humidity: {{ weather.main.humidity }}%</p>
+      <p>Wind Speed: {{ weather.wind.speed }} m/s</p>
+    </div>
+  </div>
+
+  <script>
+    var app = angular.module('weatherApp', []);
+    app.controller('weatherCtrl', function($scope, $http) {
+      $scope.getWeather = function() {
+        if (!$scope.city) return;
+        var apiKey = "8f053617a5dfd191d506e97195ecfb6a"; // Replace with your OpenWeatherMap API key
+        var url = "https://api.openweathermap.org/data/2.5/weather?q=" + $scope.city + "&appid=" + apiKey;
+        $http.get(url).then(function(response) {
+          $scope.weather = response.data;
+        }, function(error) {
+          alert("City not found!");
+        });
+      };
+    });
+  </script>
+</body>
+</html>

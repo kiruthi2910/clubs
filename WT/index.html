@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="studentApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Marks Dashboard</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 30px;
+      background: #f9f9f9;
+    }
+    h1 { text-align: center; color: #2c3e50; }
+    table {
+      border-collapse: collapse;
+      width: 80%;
+      margin: 20px auto;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+    th { background: #3498db; color: white; }
+    .pass { color: green; font-weight: bold; }
+    .fail { color: red; font-weight: bold; }
+    .distinction { color: blue; font-weight: bold; }
+    form {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 8px 12px;
+      background: #3498db;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body ng-controller="StudentController as ctrl">
+  <h1>Student Marks Dashboard</h1>
+
+  <form ng-submit="ctrl.addStudent()">
+    <input type="text" ng-model="ctrl.newStudent.name" placeholder="Name" required>
+    <input type="number" ng-model="ctrl.newStudent.roll" placeholder="Roll No" required>
+    <input type="number" ng-model="ctrl.newStudent.marks" placeholder="Marks" required>
+    <button type="submit">Add Student</button>
+  </form>
+
+  <student-table students="ctrl.students"></student-table>
+
+  <script>
+    const app = angular.module("studentApp", []);
+
+    // Service
+    app.service("StudentService", function($http) {
+      this.getStudents = function() {
+        return $http.get("/api/students");
+      };
+      this.addStudent = function(student) {
+        return $http.post("/api/students", student);
+      };
+    });
+
+    // Filter
+    app.filter("gradeFilter", function() {
+      return function(mark) {
+        if (mark >= 75) return "Distinction";
+        else if (mark >= 50) return "Pass";
+        else return "Fail";
+      };
+    });
+
+    // Directive
+    app.directive("studentTable", function() {
+      return {
+        restrict: "E",
+        scope: { students: "=" },
+        template: `
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Marks</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="s in students">
+                <td>{{s.roll}}</td>
+                <td>{{s.name}}</td>
+                <td>{{s.marks}}</td>
+                <td ng-class="{
+                      'distinction': s.marks >= 75,
+                      'pass': s.marks >= 50 && s.marks < 75,
+                      'fail': s.marks < 50
+                    }">
+                    {{s.marks | gradeFilter}}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        `
+      };
+    });
+
+    // Controller
+    app.controller("StudentController", function(StudentService) {
+      const vm = this;
+      vm.students = [];
+      vm.newStudent = {};
+
+      vm.loadStudents = function() {
+        StudentService.getStudents().then(res => vm.students = res.data);
+      };
+
+      vm.addStudent = function() {
+        StudentService.addStudent(vm.newStudent).then(() => {
+          vm.newStudent = {};
+          vm.loadStudents();
+        });
+      };
+
+      vm.loadStudents();
+    });
+  </script>
+</body>
+</html>

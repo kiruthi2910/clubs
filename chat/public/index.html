@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="chatApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Chat App</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      font-family:'Segoe UI',sans-serif;
+      margin:0;padding:0;
+      background:linear-gradient(to right,#e3f2fd,#fce4ec);
+      display:flex;flex-direction:column;align-items:center;
+      height:100vh;
+    }
+    header{
+      background:#3f51b5;color:#fff;width:100%;
+      text-align:center;padding:15px 0;font-size:1.6em;
+    }
+    main{
+      flex:1;width:100%;max-width:600px;
+      background:#fff;margin-top:20px;padding:20px;
+      border-radius:10px;box-shadow:0 0 10px rgba(0,0,0,0.1);
+      display:flex;flex-direction:column;
+    }
+    .chat-box{
+      flex:1;overflow-y:auto;border:1px solid #ddd;
+      padding:10px;border-radius:8px;margin-bottom:10px;
+      background:#fafafa;
+    }
+    .msg{
+      padding:8px 12px;margin:6px 0;border-radius:6px;
+      max-width:80%;word-wrap:break-word;
+    }
+    .me{background:#c5cae9;align-self:flex-end;}
+    .other{background:#ffe0b2;align-self:flex-start;}
+    form{
+      display:flex;gap:10px;
+    }
+    input{
+      flex:1;padding:10px;border:1px solid #ccc;border-radius:6px;
+    }
+    button{
+      padding:10px 20px;border:none;border-radius:6px;
+      background:#3f51b5;color:white;cursor:pointer;
+      transition:0.3s;
+    }
+    button:hover{opacity:0.85}
+  </style>
+</head>
+<body ng-controller="ChatCtrl">
+  <header>Chat Application</header>
+  <main>
+    <div class="chat-box">
+      <div ng-repeat="m in messages" class="msg" ng-class="{'me':m.user==username,'other':m.user!=username}">
+        <strong>{{m.user}}:</strong> {{m.message}}
+        <div style="font-size:0.8em;color:#666">{{m.time | date:'shortTime'}}</div>
+      </div>
+    </div>
+
+    <form ng-submit="send()">
+      <input type="text" ng-model="form.message" placeholder="Type a message..." required>
+      <button type="submit">Send</button>
+    </form>
+  </main>
+
+  <script>
+    var app = angular.module('chatApp', [])
+    app.controller('ChatCtrl', function($scope, $http, $interval){
+      const API = '/api/messages'
+      $scope.messages = []
+      $scope.form = {}
+      $scope.username = prompt('Enter your name') || 'Guest'
+
+      function load(){
+        $http.get(API).then(res => $scope.messages = res.data)
+      }
+
+      $scope.send = function(){
+        if(!$scope.form.message) return
+        const msg = { user: $scope.username, message: $scope.form.message }
+        $http.post(API, msg).then(()=>{
+          $scope.form.message = ''
+          load()
+        })
+      }
+
+      // Auto-refresh every 2 seconds
+      $interval(load, 2000)
+      load()
+    })
+  </script>
+</body>
+</html>
